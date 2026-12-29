@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verbatim Lock</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0f1115;
+      --card: #161920;
+      --card-hover: #1c2029;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.38);
+      --warn: #f59e0b;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6f8;
+        --card: #ffffff;
+        --card-hover: #f9fafb;
+        --border: rgba(15, 23, 42, 0.09);
+        --text: #111827;
+        --muted: #6b7280;
+        --accent-soft: rgba(16, 185, 129, 0.1);
+        --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .title-group { flex: 1; min-width: 0; }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 {
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .ver {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--accent); }
+    .dot.warn { background: var(--warn); }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0;
+    }
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mode-title {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .mode-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      transition: opacity 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn.secondary {
+      background: transparent;
+      color: var(--text);
+    }
+    .btn.secondary:hover { background: var(--card-hover); }
+    .btn.small {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: var(--bg);
+    }
+    .log-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .log-badge {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .log-text {
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 14px 0;
+    }
+    .tips {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .tips li + li { margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <img class="logo" src="/assets/logo.svg" alt="Verbatim Lock" />
+      <div class="title-group">
+        <div class="title-row">
+          <h1>Verbatim Lock</h1>
+          <span class="ver" id="verBadge">v1.0.0</span>
+        </div>
+        <div class="subtitle">原声听写锁定 · 保留内置录音预览原文，零总结不丢字</div>
+      </div>
+    </div>
+    <div class="status-row">
+      <span class="pill" id="cdpPill"><span class="dot" id="cdpDot"></span><span id="cdpText">检测窗口中…</span></span>
+      <span class="pill" id="modePill"><span class="dot" id="modeDot"></span><span id="modeBadge">原声锁定</span></span>
+      <span class="pill">零费用 · 全平台通用</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <h2>当前模式</h2>
+    </div>
+    <div class="mode-switch">
+      <div>
+        <div class="mode-title" id="modeTitle">原声锁定已开启</div>
+        <div class="mode-desc" id="modeDesc">停止内置录音后直接保留灰色预览原文并转为实色文本。</div>
+      </div>
+      <button id="toggleBtn" class="btn">切回总结</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <h2>默认设置</h2>
+    </div>
+    <div class="setting-row">
+      <span>启动时的默认模式</span>
+      <select id="defaultModeSel">
+        <option value="true">原声锁定（推荐）</option>
+        <option value="false">官方默认总结</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <h2>本次会话拦截记录</h2>
+      <button id="clearLogBtn" class="btn secondary small">清空</button>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val" id="statCount">0</div>
+        <div class="stat-lbl">已拦截改写次数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statSaved">0</div>
+        <div class="stat-lbl">累计挽回字数</div>
+      </div>
+    </div>
+    <div id="logList" class="log-list">
+      <div class="empty">暂无记录，使用输入框自带麦克风录一段即可看到。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <h2>使用说明</h2>
+    </div>
+    <ul class="tips">
+      <li>直接点击 Antigravity 输入框自带的麦克风按钮即可，无需额外窗口或付费 API。</li>
+      <li>输入框旁的小按钮与本面板实时双向同步，支持按段落自由切换「原声 / 总结」。</li>
+      <li>切换模式时会自动清空上一段保护状态，多段连录互不干扰。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+let currentEnabled = true;
+
+const cdpPill = document.getElementById('cdpPill');
+const cdpDot = document.getElementById('cdpDot');
+const cdpText = document.getElementById('cdpText');
+const modePill = document.getElementById('modePill');
+const modeDot = document.getElementById('modeDot');
+const modeBadge = document.getElementById('modeBadge');
+const modeTitle = document.getElementById('modeTitle');
+const modeDesc = document.getElementById('modeDesc');
+const toggleBtn = document.getElementById('toggleBtn');
+const defaultModeSel = document.getElementById('defaultModeSel');
+const clearLogBtn = document.getElementById('clearLogBtn');
+const statCount = document.getElementById('statCount');
+const statSaved = document.getElementById('statSaved');
+const logList = document.getElementById('logList');
+const verBadge = document.getElementById('verBadge');
+
+function formatTime(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleTimeString('zh-CN', { hour12: false });
+  } catch { return ''; }
+}
+
+function renderStatus(data) {
+  if (!data) return;
+  if (data.version) verBadge.textContent = `v${data.version}`;
+
+  const connected = Number(data.cdpTargetCount || 0) > 0;
+  cdpDot.className = 'dot ' + (connected ? 'ok' : 'warn');
+  cdpPill.className = 'pill ' + (connected ? 'active' : '');
+  cdpText.textContent = connected ? `已注入 ${data.cdpTargetCount} 个窗口` : '未检测到调试端口';
+
+  currentEnabled = Boolean(data.enabled);
+  modeDot.className = 'dot ' + (currentEnabled ? 'ok' : '');
+  modePill.className = 'pill ' + (currentEnabled ? 'active' : '');
+  modeBadge.textContent = currentEnabled ? '原声锁定' : '官方总结';
+  modeTitle.textContent = currentEnabled ? '原声锁定已开启' : '当前为官方总结模式';
+  modeDesc.textContent = currentEnabled
+    ? '停止内置录音后直接保留灰色预览原文并转为实色文本。'
+    : '允许 Antigravity 按官方默认逻辑改写或总结录音内容。';
+  toggleBtn.textContent = currentEnabled ? '切回总结' : '开启原声';
+  toggleBtn.className = currentEnabled ? 'btn secondary' : 'btn';
+
+  if (document.activeElement !== defaultModeSel && data.config) {
+    defaultModeSel.value = String(Boolean(data.config.defaultEnabled));
+  }
+
+  const items = Array.isArray(data.recentInterceptions) ? data.recentInterceptions : [];
+  statCount.textContent = String(items.length);
+  const savedTotal = items.reduce((acc, it) => acc + Math.max(0, Number(it.rawLen || 0) - Number(it.rewrittenLen || 0)), 0);
+  statSaved.textContent = String(savedTotal);
+
+  if (!items.length) {
+    logList.innerHTML = '<div class="empty">暂无记录，使用输入框自带麦克风录一段即可看到。</div>';
+    return;
+  }
+
+  logList.innerHTML = '';
+  for (const item of items) {
+    const el = document.createElement('div');
+    el.className = 'log-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'log-meta';
+    const diff = Number(item.rawLen || 0) - Number(item.rewrittenLen || 0);
+    const diffText = diff > 0 ? `挽回 ${diff} 字` : '保留原句标点';
+    meta.innerHTML = `<span>${formatTime(item.ts)} · ${item.rewrittenLen} → ${item.rawLen} 字 <span class="log-badge">${diffText}</span></span>`;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn secondary small';
+    copyBtn.textContent = '复制';
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(item.rawText || '');
+        copyBtn.textContent = '已复制';
+        setTimeout(() => { copyBtn.textContent = '复制'; }, 1200);
+      } catch {}
+    };
+    meta.appendChild(copyBtn);
+
+    const text = document.createElement('div');
+    text.className = 'log-text';
+    text.textContent = item.rawText || '';
+
+    el.appendChild(meta);
+    el.appendChild(text);
+    logList.appendChild(el);
+  }
+}
+
+async function refresh() {
+  try {
+    const res = await fetch('/api/status');
+    renderStatus(await res.json());
+  } catch {}
+}
+
+toggleBtn.onclick = async () => {
+  const res = await fetch('/api/toggle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled: !currentEnabled })
+  });
+  renderStatus(await res.json());
+};
+
+defaultModeSel.onchange = async () => {
+  await fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ defaultEnabled: defaultModeSel.value === 'true' })
+  });
+  refresh();
+};
+
+clearLogBtn.onclick = async () => {
+  await fetch('/api/clear-log', { method: 'POST' });
+  refresh();
+};
+
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

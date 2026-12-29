@@ -1,0 +1,12 @@
+{
+  "name": "agy-verbatim",
+  "displayName": "Verbatim Lock（原声听写锁定）",
+  "version": "1.0.0",
+  "description": "Preserve Antigravity's raw live voice dictation transcript word-for-word instead of letting post-stop rewriting summarize or drop details. Zero external APIs, zero cost, cross-platform.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Verbatim Lock 面板",
+    "查看最近的原声听写拦截记录",
+    "如何切换原声锁定与官方总结模式"
+  ]
+}

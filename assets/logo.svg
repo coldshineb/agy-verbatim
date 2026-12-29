@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F1F1C"/>
+      <stop offset="55%" stop-color="#0D2B24"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="micGrad" x1="64" y1="24" x2="64" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="80" y1="78" x2="110" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded tile -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" stroke="url(#rim)" stroke-width="2"/>
+
+  <!-- Subtle acoustic precision bars -->
+  <rect x="26" y="48" width="4" height="16" rx="2" fill="#34D399" opacity="0.35"/>
+  <rect x="34" y="40" width="4" height="32" rx="2" fill="#34D399" opacity="0.55"/>
+  <rect x="90" y="40" width="4" height="32" rx="2" fill="#34D399" opacity="0.55"/>
+  <rect x="98" y="48" width="4" height="16" rx="2" fill="#34D399" opacity="0.35"/>
+
+  <!-- Condenser microphone body -->
+  <rect x="50" y="25" width="28" height="44" rx="14" fill="url(#micGrad)"/>
+  <line x1="56" y1="38" x2="72" y2="38" stroke="#065F46" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <line x1="56" y1="47" x2="72" y2="47" stroke="#065F46" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <line x1="56" y1="56" x2="72" y2="56" stroke="#065F46" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Cradle and stand -->
+  <path d="M40 56v1c0 13.255 10.745 24 24 24s24-10.745 24-24v-1" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="64" y1="81" x2="64" y2="96" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="50" y1="96" x2="78" y2="96" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Precision lock badge -->
+  <circle cx="94" cy="94" r="19" fill="#0B1916"/>
+  <circle cx="94" cy="94" r="16" fill="url(#badgeGrad)"/>
+  <path d="M88 93v-3.5a6 6 0 0 1 12 0V93" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+  <rect x="85.5" y="92.5" width="17" height="12.5" rx="3.2" fill="#FFFFFF"/>
+  <circle cx="94" cy="98.8" r="2" fill="#047857"/>
+</svg>
